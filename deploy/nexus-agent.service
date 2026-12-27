@@ -1,0 +1,18 @@
+[Unit]
+Description=Nexus Telegram AI Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=YOUR_LINUX_USER
+WorkingDirectory=/opt/Nexus-Agent
+EnvironmentFile=/opt/Nexus-Agent/.env
+ExecStart=/opt/Nexus-Agent/.venv/bin/python -m nexus
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
