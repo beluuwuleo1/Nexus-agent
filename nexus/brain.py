@@ -1,4 +1,6 @@
-from openai import OpenAI
+import json
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
 
 SYSTEM = (
     "You are Nexus, a practical personal technology assistant. Help plan and maintain software projects, "
@@ -10,16 +12,39 @@ SYSTEM = (
 
 class Brain:
     def __init__(self, key, base_url, model):
-        self.client = OpenAI(api_key=key, base_url=base_url)
+        self.key = key
+        self.base_url = base_url.rstrip("/")
         self.model = model
 
     def reply(self, messages):
-        result = self.client.chat.completions.create(
-            model=self.model,
-            messages=[{"role": "system", "content": SYSTEM}, *messages],
-            temperature=0.4,
+        payload = json.dumps({
+            "model": self.model,
+            "messages": [{"role": "system", "content": SYSTEM}, *messages],
+            "temperature": 0.4,
+        }).encode("utf-8")
+        request = Request(
+            self.base_url + "/chat/completions",
+            data=payload,
+            headers={
+                "Authorization": "Bearer " + self.key,
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://github.com/beluuwuleo1/Nexus-agent",
+                "X-Title": "Nexus-Agent",
+            },
+            method="POST",
         )
-        return result.choices[0].message.content or "No response generated."
+        try:
+            with urlopen(request, timeout=90) as response:
+                result = json.loads(response.read().decode("utf-8"))
+        except HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")[:500]
+            raise RuntimeError(f"OpenRouter returned HTTP {exc.code}: {detail}") from exc
+        except (URLError, TimeoutError) as exc:
+            raise RuntimeError(f"Could not reach OpenRouter: {exc}") from exc
+        choices = result.get("choices") or []
+        if not choices:
+            raise RuntimeError("OpenRouter returned no response choices")
+        return choices[0].get("message", {}).get("content") or "No response generated."
 
     def reflection(self, notes):
         note_text = "\n".join("- " + note[0] for note in notes) or "No saved notes yet."
