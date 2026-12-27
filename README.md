@@ -1,50 +1,49 @@
 # Nexus-Agent
 
-Cross-platform Telegram AI agent starter for Android, Windows, and Linux.
+A cross-platform personal AI agent with a Kivy control app, Telegram interface, OpenRouter brain, SQLite history, and scheduled reflection cycles.
 
-## Features
-- Owner-only Telegram bot
-- OpenRouter-compatible AI chat
-- Persistent SQLite conversation history and notes
-- Scheduled autonomous reflection/report cycle
-- Commands: `/status`, `/think`, `/memory`, `/pause`, `/resume`, `/help`
-- No arbitrary shell execution, filesystem actions, or automatic GitHub writes
+## Downloads
 
-## Requirements
-Python 3.10+, a Telegram bot token from [@BotFather](https://t.me/BotFather), and an OpenRouter API key.
+Official installers are attached automatically to each GitHub Release:
+- Android: APK
+- Windows: setup EXE
+- Linux: AppImage
 
-## Setup
+Open [Releases](https://github.com/beluuwuleo1/Nexus-agent/releases/latest) to download the latest build.
 
-### Windows (PowerShell)
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-# Edit .env, then:
-python -m nexus
-```
+## App setup
 
-### Linux
+1. Install the build for your platform and open Nexus-Agent.
+2. Create a Telegram bot with [@BotFather](https://t.me/BotFather).
+3. Get your numeric Telegram user ID.
+4. Create an API key at [OpenRouter](https://openrouter.ai/keys).
+5. Enter those three values in the app and tap **Save configuration**.
+6. Tap **Start agent**. Send `/start` to your Telegram bot.
+
+Secrets are saved in the app's private local data directory and are not uploaded to this repository. Do not share your bot token or API key.
+
+## Autonomous release pipeline
+
+The GitHub Actions workflow at `.github/workflows/release.yml` builds all three packages and publishes them to a GitHub Release:
+- Push a version tag such as `v0.1.0` to trigger a release automatically.
+- Or open **Actions → Build and publish Nexus-Agent → Run workflow** and enter a tag.
+
+The workflow must complete successfully before the installers appear in Releases. First builds may take several minutes, especially Android.
+
+## Running from source
+
+Requires Python 3.10+.
+
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-# Edit .env, then:
-python -m nexus
+python nexus_app.py
 ```
 
-### Android
-The same Python code can run in an Android Python environment. Termux is one option. Android may stop background processes, so use an always-on Linux host/VPS for dependable 24/7 operation and control it through Telegram.
+## Runtime notes
 
-## Configuration
-Set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_OWNER_ID` (numeric Telegram user ID), and `OPENROUTER_API_KEY` in `.env`. Optional settings include `OPENROUTER_MODEL`, `AGENT_INTERVAL_MINUTES`, and `DATABASE_PATH`.
+The app runs the Telegram agent while the app process remains open. Android may suspend or terminate background apps; the APK is not a guaranteed 24/7 host. For dependable continuous operation, deploy the agent on an always-on Linux server/VPS and use Telegram as the remote control.
 
-Never commit `.env`; it is ignored by Git. The public `.env.example` contains placeholders only.
-
-## Scheduled operation
-The bot runs a reflection/report cycle at the configured interval (default: 360 minutes). Use `/pause` and `/resume` to control scheduled cycles. The bot must remain running on a host for scheduled reports to occur.
-
-## Safety and scope
-This starter cannot execute arbitrary commands, modify files, or write to GitHub. Add integrations with narrow permissions and require human approval for publishing, purchases, account changes, deletions, or public releases.
+The agent does not have arbitrary shell access or automatic permission to publish releases, spend money, alter accounts, or delete data. Keep human approval for consequential actions.
